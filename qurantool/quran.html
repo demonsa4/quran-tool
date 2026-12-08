@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة صفحات المراجعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root[data-theme="dark"] {
+            --bg-main: #0b1120;
+            --bg-card: #162032;
+            --bg-input: #0b1120;
+            --bg-soft: rgba(11, 17, 32, 0.7);
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+            --border: #283548;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        :root[data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-soft: #f8fafc;
+            --primary: #059669;
+            --primary-hover: #047857;
+            --accent: #0284c7;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --danger: #dc2626;
+            --warn: #d97706;
+            --border: #cbd5e1;
+            --shadow: rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 620px;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 50px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .badge-pill {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 99px;
+        }
+
+        .theme-btn {
+            background: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.97);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #10b981, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            margin: 6px 0 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* الهدف المخصص */
+        .goal-box {
+            background: var(--bg-input);
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .goal-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .goal-inputs span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .goal-inputs input[type="number"],
+        .goal-inputs select,
+        .search-input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .goal-inputs input[type="number"] {
+            width: 88px;
+            text-align: center;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            height: 11px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 99px;
+        }
+
+        /* بطاقة الإنجاز عند تجاوز الهدف */
+        .achievement-card {
+            display: none;
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: var(--text-main);
+            font-size: 0.88rem;
+            font-weight: 700;
+            align-items: center;
+            gap: 8px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .achievement-badge {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* تبويبات الأشهر */
+        .months-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .month-chip {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .month-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+        }
+
+        .month-select-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .month-chip.active .month-select-btn {
+            color: #ffffff;
+        }
+
+        .month-del-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-right: 1px solid var(--border);
+            padding: 8px 9px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .month-chip.active .month-del-btn {
+            color: #ffffff;
+        }
+
+        .month-del-btn:hover {
+            background: var(--danger);
+            color: #fff !important;
+        }
+
+        .add-month-btn {
+            background: transparent;
+            color: var(--accent);
+            border: 1px dashed var(--accent);
+            padding: 8px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: 0.2s;
+        }
+
+        .add-month-btn:hover {
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        /* رسالة تنبيه مرتبة داخل الصفحة */
+        .notice-banner {
+            display: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .notice-banner.warn {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--warn);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .notice-banner.success {
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--primary);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .notice-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 4px;
+        }
+
+        /* صندوق الإدخال */
+        .selector-box {
+            background: var(--bg-soft);
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .section-block {
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 0.86rem;
+            color: var(--accent);
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .search-input {
+            width: 100%;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .juz-list {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .juz-btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.18s;
+        }
+
+        .juz-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 220px;
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        label {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-add:active {
+            transform: scale(0.98);
+        }
+
+        /* ملخص وسجل الشهر */
+        .log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 22px 0 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .log-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .month-stat-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .sub-stat-badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            padding: 5px 10px;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .range-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .range-card {
+            background: var(--bg-input);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .range-info strong {
+            display: block;
+            font-size: 0.98rem;
+        }
+
+        .range-meta {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            display: block;
+        }
+
+        .tag-count {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .btn-del {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-del:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px;
+            font-size: 0.95rem;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        .footer-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+        }
+
+        .btn-reset-month {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: color 0.2s;
+        }
+
+        .btn-reset-month:hover {
+            color: var(--danger);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="top-bar">
+        <span class="badge-pill">مصحف المدينة (604 ص)</span>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">☀️ وضع نهاري</button>
+    </div>
+
+    <div class="header">
+        <h1>حاسبة صفحات المراجعة</h1>
+        <p>احسب صفحات مراجعتك بدقة وتابع هدفك بشكل تفاعلي وسريع</p>
+    </div>
+
+    <!-- الهدف المخصص -->
+    <div class="goal-box">
+        <div class="goal-inputs">
+            <span>هدفي:</span>
+            <input type="number" id="goalInput" min="1" value="50" oninput="updateGoal()">
+            <span>صفحة كل</span>
+            <select id="goalPeriod" onchange="updateGoal()">
+                <option value="اليوم">اليوم</option>
+                <option value="الأسبوع">الأسبوع</option>
+                <option value="الشهر" selected>الشهر</option>
+                <option value="السنة">السنة</option>
+            </select>
+        </div>
+        <div class="progress-header">
+            <span id="goalStatusText">0 / 50 صفحة (هدف كل الشهر)</span>
+            <span id="goalPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="goalBar"></div>
+        </div>
+        <div class="achievement-card" id="achievementCard">
+            <span class="achievement-badge">إنجاز</span>
+            <span id="achievementText"></span>
+        </div>
+    </div>
+
+    <!-- الأشهر -->
+    <div class="months-bar" id="monthsBar"></div>
+
+    <!-- رسالة تنبيه مرتبة داخل الصفحة -->
+    <div class="notice-banner" id="noticeBanner">
+        <span id="noticeText"></span>
+        <button class="notice-close" onclick="hideNotice()" title="إغلاق">×</button>
+    </div>
+
+    <!-- الإدخال -->
+    <div class="selector-box">
+        <!-- قسم بحث واختيار الأجزاء بالأرقام فقط -->
+        <div class="section-block">
+            <span class="section-title">اختيار الأجزاء (1 - 30):</span>
+            <input type="text" class="search-input" id="juzSearch" placeholder="ابحث برقم الجزء (مثلاً: 30 أو 29 أو 1)..." oninput="renderJuzButtons()">
+            <div class="juz-list" id="juzList"></div>
+        </div>
+
+        <!-- قسم بحث واختيار السور مع بحث مستقل لكل خانة -->
+        <div>
+            <span class="section-title">اختيار السور (بحث مستقل لكل خانة بالاسم أو الرقم):</span>
+
+            <div class="row">
+                <div class="col">
+                    <label for="fromSurah">من سورة:</label>
+                    <input type="text" class="search-input" id="fromSearch" placeholder="ابحث باسم أو رقم سورة البداية..." oninput="filterSingleSelect('from')">
+                    <select id="fromSurah"></select>
+                </div>
+                <div class="col">
+                    <label for="toSurah">إلى سورة:</label>
+                    <input type="text" class="search-input" id="toSearch" placeholder="ابحث باسم أو رقم سورة النهاية..." oninput="filterSingleSelect('to')">
+                    <select id="toSurah"></select>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-add" onclick="addRange()">+ إضافة مراجعة</button>
+    </div>
+
+    <!-- سجل الشهر الحالي -->
+    <div class="log-header">
+        <h3 id="currentMonthTitle">سجل شهر 1</h3>
+        <div class="badges">
+            <span class="sub-stat-badge" id="sessionsBadge">0 جلسة</span>
+            <span class="month-stat-badge" id="monthTotalBadge">0 صفحة مراجعة</span>
+        </div>
+    </div>
+
+    <div class="range-list" id="rangeList"></div>
+
+    <div class="footer-actions">
+        <button class="btn-reset-month" onclick="clearCurrentMonth()">مسح مراجعات هذا الشهر</button>
+    </div>
+</div>
+
+<script>
+    const surahs = [
+        ["الفاتحة", 1, 1], ["البقرة", 2, 49], ["آل عمران", 50, 76], ["النساء", 77, 106],
+        ["المائدة", 106, 127], ["الأنعام", 128, 150], ["الأعراف", 151, 176], ["الأنفال", 177, 186],
+        ["التوبة", 187, 207], ["يونس", 208, 221], ["هود", 221, 235], ["يوسف", 235, 248],
+        ["الرعد", 249, 255], ["إبراهيم", 255, 261], ["الحجر", 262, 267], ["النحل", 267, 281],
+        ["الإسراء", 282, 293], ["الكهف", 293, 304], ["مريم", 305, 312], ["طه", 312, 321],
+        ["الأنبياء", 322, 331], ["الحج", 332, 341], ["المؤمنون", 342, 349], ["النور", 350, 359],
+        ["الفرقان", 359, 366], ["الشعراء", 367, 376], ["النمل", 377, 385], ["القصص", 385, 396],
+        ["العنكبوت", 396, 404], ["الروم", 404, 410], ["لقمان", 411, 414], ["السجدة", 415, 417],
+        ["الأحزاب", 418, 427], ["سبأ", 428, 434], ["فاطر", 434, 440], ["يس", 440, 445],
+        ["الصافات", 446, 452], ["ص", 453, 458], ["الزمر", 458, 467], ["غافر", 467, 476],
+        ["فصلت", 477, 482], ["الشورى", 483, 489], ["الزخرف", 489, 495], ["الدخان", 496, 498],
+        ["الجاثية", 499, 502], ["الأحقاف", 502, 506], ["محمد", 507, 510], ["الفتح", 511, 515],
+        ["الحجرات", 515, 517], ["ق", 518, 520], ["الذاريات", 520, 523], ["الطور", 523, 525],
+        ["النجم", 526, 528], ["القمر", 528, 531], ["الرحمن", 531, 534], ["الواقعة", 534, 537],
+        ["الحديد", 537, 541], ["المجادلة", 542, 545], ["الحشر", 545, 548], ["الممتحنة", 549, 551],
+        ["الصف", 551, 552], ["الجمعة", 553, 554], ["المنافقون", 554, 555], ["التغابن", 556, 557],
+        ["الطلاق", 558, 559], ["التحريم", 560, 561], ["الملك", 562, 564], ["القلم", 564, 566],
+        ["الحاقة", 566, 568], ["المعارج", 568, 570], ["نوح", 570, 571], ["الجن", 572, 573],
+        ["المزمل", 574, 575], ["المدثر", 575, 577], ["القيامة", 577, 578], ["الإنسان", 578, 580],
+        ["المرسلات", 580, 581], ["النبأ", 582, 583], ["النازعات", 583, 584], ["عبس", 585, 585],
+        ["التكوير", 586, 586], ["الانفطار", 587, 587], ["المطففين", 587, 589], ["الانشقاق", 589, 589],
+        ["البروج", 590, 590], ["الطارق", 591, 591], ["الأعلى", 591, 592], ["الغاشية", 592, 592],
+        ["الفجر", 593, 594], ["البلد", 594, 594], ["الشمس", 595, 595], ["الليل", 595, 596],
+        ["الضحى", 596, 596], ["الشرح", 596, 596], ["التين", 597, 597], ["العلق", 597, 597],
+        ["القدر", 598, 598], ["البينة", 598, 599], ["الزلزلة", 599, 599], ["العاديات", 599, 600],
+        ["القارعة", 600, 600], ["التكاثر", 600, 600], ["العصر", 601, 601], ["الهمزة", 601, 601],
+        ["الفيل", 601, 601], ["قريش", 602, 602], ["الماعون", 602, 602], ["الكوثر", 602, 602],
+        ["الكافرون", 603, 603], ["النصر", 603, 603], ["المسد", 603, 603], ["الإخلاص", 604, 604],
+        ["الفلق", 604, 604], ["الناس", 604, 604]
+    ];
+
+    const ajzaa = [
+        { num: 1, startPage: 1, endPage: 21 },
+        { num: 2, startPage: 22, endPage: 41 },
+        { num: 3, startPage: 42, endPage: 61 },
+        { num: 4, startPage: 62, endPage: 81 },
+        { num: 5, startPage: 82, endPage: 101 },
+        { num: 6, startPage: 102, endPage: 121 },
+        { num: 7, startPage: 122, endPage: 141 },
+        { num: 8, startPage: 142, endPage: 161 },
+        { num: 9, startPage: 162, endPage: 181 },
+        { num: 10, startPage: 182, endPage: 201 },
+        { num: 11, startPage: 202, endPage: 221 },
+        { num: 12, startPage: 222, endPage: 241 },
+        { num: 13, startPage: 242, endPage: 261 },
+        { num: 14, startPage: 262, endPage: 281 },
+        { num: 15, startPage: 282, endPage: 301 },
+        { num: 16, startPage: 302, endPage: 321 },
+        { num: 17, startPage: 322, endPage: 341 },
+        { num: 18, startPage: 342, endPage: 361 },
+        { num: 19, startPage: 362, endPage: 381 },
+        { num: 20, startPage: 382, endPage: 401 },
+        { num: 21, startPage: 402, endPage: 421 },
+        { num: 22, startPage: 422, endPage: 441 },
+        { num: 23, startPage: 442, endPage: 461 },
+        { num: 24, startPage: 462, endPage: 481 },
+        { num: 25, startPage: 482, endPage: 501 },
+        { num: 26, startPage: 502, endPage: 521 },
+        { num: 27, startPage: 522, endPage: 541 },
+        { num: 28, startPage: 542, endPage: 561 },
+        { num: 29, startPage: 562, endPage: 581 },
+        { num: 30, startPage: 582, endPage: 604 }
+    ];
+
+    function normalizeArabic(str) {
+        return str
+            .replace(/[أإآا]/g, "ا")
+            .replace(/ى/g, "ي")
+            .replace(/ة/g, "ه")
+            .replace(/[\u064B-\u065F]/g, "")
+            .trim()
+            .toLowerCase();
+    }
+
+    // بيانات في الذاكرة فقط بدون حفظ في المتصفح
+    let appData = {
+        activeMonth: "شهر 1",
+        goalTarget: 50,
+        goalPeriod: "الشهر",
+        theme: "dark",
+        months: {
+            "شهر 1": []
+        }
+    };
+
+    const fromSelect = document.getElementById('fromSurah');
+    const toSelect = document.getElementById('toSurah');
+    const goalInput = document.getElementById('goalInput');
+    const goalPeriodSelect = document.getElementById('goalPeriod');
+    const noticeBanner = document.getElementById('noticeBanner');
+    const noticeText = document.getElementById('noticeText');
+
+    function showNotice(msg, type = 'success') {
+        noticeText.textContent = msg;
+        noticeBanner.className = `notice-banner ${type}`;
+        noticeBanner.style.display = 'flex';
+        clearTimeout(noticeBanner.timer);
+        noticeBanner.timer = setTimeout(hideNotice, 3500);
+    }
+
+    function hideNotice() {
+        noticeBanner.style.display = 'none';
+    }
+
+    function populateSingleSelect(selectEl, filterText = "") {
+        const rawQ = filterText.trim();
+        const q = normalizeArabic(rawQ);
+        const prevVal = selectEl.value;
+
+        selectEl.innerHTML = '';
+
+        const matchedIndices = [];
+        surahs.forEach((s, i) => {
+            const surahNumber = i + 1;
+            const matchByNum = rawQ !== "" && String(surahNumber) === rawQ;
+            const matchByName = q !== "" && normalizeArabic(s[0]).includes(q);
+            if (!q || matchByNum || matchByName) {
+                selectEl.add(new Option(`${surahNumber}. ${s[0]}`, i));
+                matchedIndices.push({ index: i, matchByNum });
+            }
+        });
+
+        if (selectEl.options.length === 0) {
+            surahs.forEach((s, i) => {
+                selectEl.add(new Option(`${i + 1}. ${s[0]}`, i));
+            });
+            return;
+        }
+
+        const exactNumMatch = matchedIndices.find(m => m.matchByNum);
+        if (exactNumMatch) {
+            selectEl.value = String(exactNumMatch.index);
+        } else if (q !== "") {
+            selectEl.selectedIndex = 0;
+        } else if ([...selectEl.options].some(o => o.value === prevVal)) {
+            selectEl.value = prevVal;
+        }
+    }
+
+    function filterSingleSelect(target) {
+        if (target === 'from') {
+            populateSingleSelect(fromSelect, document.getElementById('fromSearch').value);
+        } else {
+            populateSingleSelect(toSelect, document.getElementById('toSearch').value);
+        }
+    }
+
+    function renderJuzButtons() {
+        const rawQ = document.getElementById('juzSearch').value.trim();
+        const q = normalizeArabic(rawQ);
+        const juzListEl = document.getElementById('juzList');
+        juzListEl.innerHTML = '';
+
+        const filtered = q
+            ? ajzaa.filter(j =>
+                String(j.num).includes(rawQ) ||
+                normalizeArabic(`جزء ${j.num}`).includes(q)
+              )
+            : ajzaa;
+
+        if (filtered.length === 0) {
+            juzListEl.innerHTML = `<span style="font-size:0.82rem; color:var(--text-muted)">لا يوجد جزء بهذا الرقم</span>`;
+            return;
+        }
+
+        filtered.forEach(juz => {
+            const btn = document.createElement('button');
+            btn.className = 'juz-btn';
+            btn.textContent = `جزء ${juz.num}`;
+            btn.onclick = () => addJuzDirect(juz);
+            juzListEl.appendChild(btn);
+        });
+    }
+
+    function addJuzDirect(juz) {
+        const pagesCount = juz.endPage - juz.startPage + 1;
+        const label = `الجزء ${juz.num}`;
+        appData.months[appData.activeMonth].push({
+            id: Date.now() + Math.random(),
+            label,
+            startPage: juz.startPage,
+            endPage: juz.endPage,
+            pagesCount
+        });
+        showNotice(`تمت إضافة ${label} (${pagesCount} صفحة) إلى ${appData.activeMonth}.`, 'success');
+        render();
+    }
+
+    function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️ وضع نهاري' : '🌙 وضع ليلي';
+        appData.theme = t;
+    }
+
+    function toggleTheme() {
+        applyTheme(appData.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    populateSingleSelect(fromSelect);
+    populateSingleSelect(toSelect);
+    renderJuzButtons();
+    goalInput.value = appData.goalTarget;
+    goalPeriodSelect.value = appData.goalPeriod;
+    applyTheme(appData.theme);
+
+    function updateGoal() {
+        const val = parseInt(goalInput.value);
+        appData.goalTarget = val > 0 ? val : 1;
+        appData.goalPeriod = goalPeriodSelect.value;
+        renderGoal();
+    }
+
+    function addNewMonth() {
+        const name = prompt("اكتب اسم الشهر الجديد (مثلاً: شهر 2 أو شهر 3):");
+        if (name && name.trim() !== "") {
+            const cleanName = name.trim();
+            if (!appData.months[cleanName]) {
+                appData.months[cleanName] = [];
+            }
+            appData.activeMonth = cleanName;
+            render();
+            showNotice(`تم التبديل إلى ${cleanName}.`, 'success');
+        }
+    }
+
+    function deleteMonth(monthName, event) {
+        event.stopPropagation();
+        if (Object.keys(appData.months).length <= 1) {
+            showNotice(`لا يمكن حذف "${monthName}" لأنه آخر شهر متبقي في القائمة.`, 'warn');
+            return;
+        }
+        delete appData.months[monthName];
+        if (appData.activeMonth === monthName) {
+            appData.activeMonth = Object.keys(appData.months)[0];
+        }
+        render();
+        showNotice(`تم حذف ${monthName}.`, 'success');
+    }
+
+    function switchMonth(monthName) {
+        appData.activeMonth = monthName;
+        hideNotice();
+        render();
+    }
+
+    function addRange() {
+        let sIdx = parseInt(fromSelect.value);
+        let eIdx = parseInt(toSelect.value);
+        if (sIdx > eIdx) [sIdx, eIdx] = [eIdx, sIdx];
+
+        const startSurah = surahs[sIdx];
+        const endSurah = surahs[eIdx];
+        const startPage = startSurah[1];
+        const endPage = endSurah[2];
+        const pagesCount = endPage - startPage + 1;
+
+        appData.months[appData.activeMonth].push({
+            id: Date.now() + Math.random(),
+            label: sIdx === eIdx ? `سورة ${startSurah[0]}` : `من ${startSurah[0]} إلى ${endSurah[0]}`,
+            startPage,
+            endPage,
+            pagesCount
+        });
+
+        showNotice(`تمت إضافة ${pagesCount} صفحة مراجعة في ${appData.activeMonth}.`, 'success');
+        render();
+    }
+
+    function removeRange(id) {
+        appData.months[appData.activeMonth] = appData.months[appData.activeMonth].filter(item => item.id !== id);
+        render();
+    }
+
+    function clearCurrentMonth() {
+        appData.months[appData.activeMonth] = [];
+        render();
+        showNotice(`تم مسح مراجعات ${appData.activeMonth}.`, 'success');
+    }
+
+    function getMonthTotalPages(monthName) {
+        return (appData.months[monthName] || []).reduce((sum, item) => sum + item.pagesCount, 0);
+    }
+
+    function renderGoal() {
+        const currentMonthPages = getMonthTotalPages(appData.activeMonth);
+        const target = appData.goalTarget || 1;
+        const period = appData.goalPeriod || "الشهر";
+        const rawPercent = (currentMonthPages / target) * 100;
+        const barPercent = Math.min(100, rawPercent).toFixed(1);
+
+        document.getElementById('goalStatusText').textContent =
+            `${currentMonthPages} / ${target} صفحة (هدف كل ${period})`;
+        document.getElementById('goalPercentText').textContent = `${rawPercent.toFixed(1)}%`;
+        document.getElementById('goalBar').style.width = `${barPercent}%`;
+
+        const achCard = document.getElementById('achievementCard');
+        const achText = document.getElementById('achievementText');
+        if (currentMonthPages > target) {
+            const extra = currentMonthPages - target;
+            achText.textContent = `كفو! تجاوزت هدفك المطلوب (${target} صفحة) بزيادة ${extra} صفحة إضافية.`;
+            achCard.style.display = 'flex';
+        } else {
+            achCard.style.display = 'none';
+        }
+    }
+
+    function render() {
+        const monthsBar = document.getElementById('monthsBar');
+        monthsBar.innerHTML = '';
+        Object.keys(appData.months).forEach(m => {
+            const chip = document.createElement('div');
+            chip.className = `month-chip ${m === appData.activeMonth ? 'active' : ''}`;
+
+            const selectBtn = document.createElement('button');
+            selectBtn.className = 'month-select-btn';
+            selectBtn.textContent = m;
+            selectBtn.onclick = () => switchMonth(m);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'month-del-btn';
+            delBtn.title = `حذف ${m}`;
+            delBtn.textContent = '×';
+            delBtn.onclick = (e) => deleteMonth(m, e);
+
+            chip.appendChild(selectBtn);
+            chip.appendChild(delBtn);
+            monthsBar.appendChild(chip);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'add-month-btn';
+        addBtn.textContent = '+ شهر جديد';
+        addBtn.onclick = addNewMonth;
+        monthsBar.appendChild(addBtn);
+
+        document.getElementById('currentMonthTitle').textContent = `سجل ${appData.activeMonth}`;
+        const listEl = document.getElementById('rangeList');
+        listEl.innerHTML = '';
+
+        const currentList = appData.months[appData.activeMonth] || [];
+        let totalReviewedPages = 0;
+
+        if (currentList.length === 0) {
+            listEl.innerHTML = `<div class="empty-state">لا توجد مراجعات مسجلة في ${appData.activeMonth} بعد.</div>`;
+        } else {
+            currentList.forEach(item => {
+                totalReviewedPages += item.pagesCount;
+                const card = document.createElement('div');
+                card.className = 'range-card';
+                card.innerHTML = `
+                    <div class="range-info">
+                        <strong>${item.label}</strong>
+                        <span class="range-meta">صفحات (${item.startPage} - ${item.endPage}) | <span class="tag-count">+${item.pagesCount} صفحة</span></span>
+                    </div>
+                    <button class="btn-del" onclick="removeRange(${item.id})">حذف</button>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        document.getElementById('sessionsBadge').textContent = `${currentList.length} جلسة`;
+        document.getElementById('monthTotalBadge').textContent = `${totalReviewedPages} صفحة مراجعة`;
+        renderGoal();
+    }
+
+    render();
+</script>
+
+</body>
+</html>
